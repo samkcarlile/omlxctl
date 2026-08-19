@@ -11,6 +11,19 @@ interface SessionCache {
 // Module-level singleton: resolved once per process
 let _config: ResolvedConfig | undefined;
 
+/**
+ * Seed the module-level config singleton with an already-resolved config.
+ *
+ * Without this, request() calls resolveConfig() with no overrides, so any
+ * CLI flag that alters config (--base-url, --api-key, --timeout) never
+ * reaches the actual fetch. Call this before issuing requests when flags
+ * are in play. No-op in effect when the caller resolved with no overrides,
+ * since it produces the same values getConfig() would have.
+ */
+export function configureTransport(config: ResolvedConfig): void {
+  _config = config;
+}
+
 async function getConfig(): Promise<ResolvedConfig> {
   if (!_config) {
     _config = await resolveConfig();
@@ -39,7 +52,7 @@ async function login(config: ResolvedConfig): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ api_key: config.apiKey }),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(config.timeoutMs),
   });
 
   if (!res.ok) {
@@ -142,7 +155,7 @@ export async function request<T>(
       method,
       headers: reqHeaders,
       body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(config.timeoutMs),
     });
   };
 

@@ -33,12 +33,24 @@ CLI + SDK for inspecting and controlling a local oMLX inference server.
 | --api-key KEY  | Override the API key                         |
 | --help, -h     | Show help                                    |
 
+## exec flags
+
+| Flag          | Description                                       |
+|---------------|---------------------------------------------------|
+| --timeout DUR | Per-request HTTP timeout, default 30s             |
+
+\`DUR\` accepts \`30s\`, \`2m\`, \`500ms\`, \`1h\`, or a bare number of milliseconds.
+\`--timeout\` bounds each individual HTTP request, not the expression as a
+whole — a polling SDK call (\`loadModel\` waits up to 120s) can still run
+longer. \`OMLX_TIMEOUT_MS\` sets the same default for every command.
+
 ## Examples
 
 \`\`\`
 omlxctl status
 omlxctl models --json
 omlxctl exec "await omlx.getStatus()"
+omlxctl exec --timeout 2m "await omlx.logs({ level: 'error' })"
 omlxctl load my-model-id
 omlxctl chat
 \`\`\`
@@ -90,7 +102,12 @@ Use \`omlxctl exec\` to run one-off expressions:
 \`\`\`sh
 omlxctl exec "await omlx.models()"
 omlxctl exec "await omlx.stats('alltime')"
+
+# --timeout raises the per-request HTTP timeout (default 30s)
+omlxctl exec --timeout 2m "await omlx.chat('my-model', 'write an essay')"
 \`\`\`
+
+Run \`omlxctl help\` for the full \`--timeout\` notes.
 `;
 
 // ---------------------------------------------------------------------------

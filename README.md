@@ -48,7 +48,16 @@ omlxctl exec 'await omlx.server()'
 omlxctl exec '(await omlx.models()).filter(m => m.loaded).map(m => m.id)'
 omlxctl exec 'await omlx.chat("Qwen3.6-27B-UD-MLX-6bit", "hello")'
 omlxctl exec 'await omlx.clearStats("session")'
+
+# --timeout raises the per-request HTTP timeout (default 30s).
+# Accepts 30s / 2m / 500ms, or a bare number of milliseconds.
+omlxctl exec --timeout 2m 'await omlx.chat("Qwen3.6-27B-UD-MLX-6bit", "write an essay")'
 ```
+
+> `--timeout` bounds each individual HTTP request, not the expression as a
+> whole. SDK calls that poll — `loadModel` waits up to 120s — can still run
+> longer than the timeout. Set `OMLX_TIMEOUT_MS` to change the default for
+> every command.
 
 ### 📡 follow examples
 

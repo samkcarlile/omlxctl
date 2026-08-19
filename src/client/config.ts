@@ -1,9 +1,13 @@
 export interface ResolvedConfig {
   baseUrl: string;
   apiKey: string;
+  /** Per-HTTP-request timeout in ms, applied by transport.request(). */
+  timeoutMs: number;
   settingsPath: string;
   sessionCachePath: string;
 }
+
+export const DEFAULT_TIMEOUT_MS = 30_000;
 
 interface SettingsJson {
   auth?: { api_key?: string };
@@ -13,6 +17,7 @@ interface SettingsJson {
 export async function resolveConfig(overrides?: {
   baseUrl?: string;
   apiKey?: string;
+  timeoutMs?: number;
 }): Promise<ResolvedConfig> {
   const home = process.env.HOME ?? "";
   const settingsPath = `${home}/.omlx/settings.json`;
@@ -41,5 +46,11 @@ export async function resolveConfig(overrides?: {
     fileSettings.auth?.api_key ??
     "";
 
-  return { baseUrl, apiKey, settingsPath, sessionCachePath };
+  const envTimeout = Number(process.env.OMLX_TIMEOUT_MS);
+  const timeoutMs =
+    overrides?.timeoutMs ??
+    (Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : undefined) ??
+    DEFAULT_TIMEOUT_MS;
+
+  return { baseUrl, apiKey, timeoutMs, settingsPath, sessionCachePath };
 }
